@@ -470,37 +470,6 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
 </style>
 </head>
 <body>
-<script>
-/* 첫 실행 시드 — 사용자가 미니앱에 넣어 둔 명단·그룹 저장·라운드 정보.
-   이 기기에 같은 값이 비어 있을 때만 넣는다. 이미 쓰던 값은 한 글자도 건드리지 않는다. */
-(function(){
-var SEED={
-"pg_date": "2026-12-13",
-"pg_fair": "1",
-"pg_size": "4",
-"pg_venue": "대저2구장",
-"pg_groups": "{\"type\":\"near4050-grouping\",\"v\":1,\"date\":\"2026-12-13\",\"venue\":\"대저2구장\",\"courses\":[\"A\",\"B\"],\"groups\":[{\"no\":1,\"name\":\"1조\",\"players\":[\"이학용\",\"김승민\",\"김민서\",\"파카스\"],\"details\":[{\"lead\":false,\"g\":\"\",\"heart\":false},{\"lead\":false,\"g\":\"\",\"heart\":false},{\"lead\":false,\"g\":\"F\",\"heart\":false},{\"lead\":false,\"g\":\"\",\"heart\":false}]},{\"no\":2,\"name\":\"2조\",\"players\":[\"박성수\",\"손난로\",\"박추임\",\"포로로\"],\"details\":[{\"lead\":true,\"g\":\"\",\"heart\":false},{\"lead\":false,\"g\":\"F\",\"heart\":false},{\"lead\":false,\"g\":\"M\",\"heart\":true},{\"lead\":false,\"g\":\"\",\"heart\":false}]},{\"no\":3,\"name\":\"3조\",\"players\":[\"한승정\",\"이헌충\",\"강호쌍\",\"누구나\"],\"details\":[{\"lead\":true,\"g\":\"\",\"heart\":false},{\"lead\":false,\"g\":\"\",\"heart\":false},{\"lead\":false,\"g\":\"\",\"heart\":false},{\"lead\":false,\"g\":\"F\",\"heart\":false}]}]}",
-"pg_roster": "[{\"n\":\"한승정\",\"lead\":true,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"김민서\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false},{\"n\":\"이헌충\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"박성수\",\"lead\":true,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"이학용\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"강호쌍\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"박추임\",\"lead\":false,\"g\":\"M\",\"b\":0,\"heart\":true},{\"n\":\"김승민\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"손난로\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false},{\"n\":\"파카스\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"누구나\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false},{\"n\":\"포로로\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false}]",
-"pg_courses": "[\"A\",\"B\"]",
-"pg_presets": "[{\"name\":\"니어12월\",\"roster\":[{\"n\":\"한승정\",\"lead\":true,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"김민서\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false},{\"n\":\"이헌충\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"박성수\",\"lead\":true,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"이학용\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"강호쌍\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"박추임\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false},{\"n\":\"김성수\",\"lead\":true,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"김승민\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"손난로\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false},{\"n\":\"파카스\",\"lead\":false,\"g\":\"\",\"b\":0,\"heart\":false},{\"n\":\"누구나\",\"lead\":false,\"g\":\"F\",\"b\":0,\"heart\":false}],\"size\":4,\"fair\":true,\"venue\":\"대저2구장\",\"courses\":[\"A\",\"B\"]}]"
-};
-function today(){var d=new Date();function p(n){return (n<10?'0':'')+n;}
-  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
-try{
-  for(var k in SEED){
-    if(!Object.prototype.hasOwnProperty.call(SEED,k)) continue;
-    var cur=null;
-    try{ cur=localStorage.getItem(k); }catch(e){ cur=null; }
-    if(cur!==null&&cur!=='') continue;
-    var v=SEED[k];
-    /* 저장된 날짜가 지난 날이면 오늘로 (지난 라운드 날짜가 처음 화면에 뜨지 않게) */
-    if(k==='pg_date'&&v&&v<today()) v=today();
-    try{ localStorage.setItem(k,v); }catch(e){}
-  }
-}catch(e){}
-})();
-</script>
-
 <div class="top">
   <div class="top-in">
     <div class="top-t">
