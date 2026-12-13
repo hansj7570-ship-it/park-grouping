@@ -9,7 +9,7 @@
  */
 'use strict';
 
-var CACHE = 'grouping-v2';
+var CACHE = 'grouping-v3';
 var SHELL = [
   './',
   './index.html',

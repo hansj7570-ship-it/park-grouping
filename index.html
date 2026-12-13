@@ -114,6 +114,37 @@ h1{
 .top-sub{margin:5px 0 0;font-size:12.5px;color:rgba(255,252,242,.78);letter-spacing:.01em}
 .logo{flex:0 0 auto;width:94px;height:auto;display:block;opacity:.97}
 
+/* ---------- 위 메뉴 탭 (조편성 · 결과 취합) ---------- */
+.tabs{
+  display:flex;gap:8px;
+  width:100%;max-width:620px;margin:0 auto;
+  padding:12px 12px 0;
+}
+.tab{
+  flex:1 1 0;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:52px;padding:9px 10px;
+  border:1px solid var(--line);border-radius:14px;
+  background:var(--sheet);color:var(--muted);box-shadow:var(--sh);
+  font-family:var(--f-head);font-weight:400;font-size:17px;line-height:1.1;letter-spacing:.01em;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.tab .ti{font-family:var(--f-body);font-size:18px;line-height:1}
+.tab .tl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .tbadge{
+  flex:0 0 auto;
+  font-family:var(--f-num);font-weight:700;font-size:14px;line-height:1;letter-spacing:.02em;
+  padding:3px 7px 4px;border-radius:999px;
+  background:var(--gold-soft);border:1px solid var(--gold-line);color:var(--gold-ink);
+}
+.tab.on{
+  background:var(--green);border-color:var(--green-lo);color:var(--band-ink);
+  box-shadow:0 3px 0 var(--gold),var(--sh);
+}
+.tab.on .tbadge{background:var(--band-ink);border-color:var(--gold);color:var(--green-lo)}
+.tab:active{transform:translateY(1px)}
+@media (min-width:470px){.tab{font-size:18px}}
+
 /* ---------- 본문 ---------- */
 .app{width:100%;max-width:620px;margin:0 auto;padding:13px 12px calc(28px + env(safe-area-inset-bottom))}
 .card{
@@ -158,6 +189,35 @@ h1{
 .ranktbl .rk{font-family:var(--f-num);font-weight:700;color:var(--green);font-size:15px}
 .rankempty{margin-top:8px}
 .rankhint{margin-top:8px}
+
+/* ---------- 이름을 누르면 펄치는 홀별 타수 ---------- */
+.ranktbl tbody tr.rowhit{cursor:pointer}
+.ranktbl tbody tr.rowhit:active td{background:var(--gold-soft)}
+.ranktbl tbody tr.open td{background:var(--gold-soft)}
+.ranktbl td.nm .caret{display:inline-block;margin-left:4px;font-size:9.5px;line-height:1;color:var(--gold);vertical-align:1px}
+.ranktbl tbody tr.open td.nm .caret{color:var(--green)}
+.rdetail{
+  margin-top:10px;padding:11px 11px 9px;
+  border:1px solid var(--gold-line);border-radius:14px;background:var(--sheet-2);
+  box-shadow:var(--sh);
+}
+.rdhead{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.rdhead b{font-family:var(--f-head);font-weight:400;font-size:18px;line-height:1.15;color:var(--green);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdhead .rt{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdhead .rv{margin-left:auto;font-family:var(--f-num);font-weight:700;font-size:17px;color:var(--green);white-space:nowrap}
+.rdhead .rv i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);margin-left:3px}
+.rdhead .rx{flex:0 0 auto;width:36px;height:36px;margin:-6px -6px -6px 0;border-radius:50%;color:var(--muted);font-size:13px;line-height:1}
+.rdhead .rx:active{background:var(--danger-bg);color:var(--danger-ink)}
+.rdtabwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rdtbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rdtbl th,.rdtbl td{padding:6px 3px;text-align:center;white-space:nowrap}
+.rdtbl thead th{color:var(--muted);font-size:11px;font-weight:700;background:var(--paper)}
+.rdtbl tbody th{text-align:left;font-weight:700;font-size:12px;color:var(--ink);padding-left:6px}
+.rdtbl tbody td{border-top:1px solid var(--line)}
+.rdtbl tr.par th,.rdtbl tr.par td{color:var(--muted);font-weight:700;font-size:11px}
+.rdtbl td.rz{color:var(--star-off)}
+.rdtbl td.rs{font-family:var(--f-num);font-weight:700;font-size:13px}
+.rdhint{margin:7px 0 0;font-size:11.5px;color:var(--muted);text-align:center}
 
 /* ---------- 참가자 명단 ---------- */
 .legend{margin:0 0 8px;font-size:12px;line-height:1.45;color:var(--muted)}
@@ -481,7 +541,19 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
   </div>
 </div>
 
+<nav class="tabs" id="tabs" role="tablist" aria-label="화면 고르기">
+  <button class="tab on" id="tabPlan" role="tab" aria-selected="true" aria-controls="pagePlan" data-tab="plan">
+    <span class="ti" aria-hidden="true">🎲</span><span class="tl">조편성</span>
+  </button>
+  <button class="tab" id="tabRank" role="tab" aria-selected="false" aria-controls="pageRank" data-tab="rank">
+    <span class="ti" aria-hidden="true">🏆</span><span class="tl">결과 취합</span>
+    <span class="tbadge" id="tabRankCount" hidden>0</span>
+  </button>
+</nav>
+
 <div class="app">
+
+  <div class="page" id="pagePlan" role="tabpanel" aria-labelledby="tabPlan">
 
   <!-- ① 참가자 명단 -->
   <section class="card" id="secRoster">
@@ -618,32 +690,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
     </div>
   </section>
 
-  <!-- ⑤ 조별 결과 취합 · 전체 등수 -->
-  <section class="card" id="secRank">
-    <div class="chead">
-      <h2>🏆 조별 결과 취합</h2>
-      <span class="plan" id="rankMeta">모은 조 0개</span>
-    </div>
-    <p class="hint">스코어표에서 <b>카톡으로 받은 조 결과 파일</b>(.txt·.json)을 여러 개 골라 한꺼번에 불러오면 <b>전체 등수</b>를 내요. 동타는 <b>백카운트</b>(총타수 → 마지막 코스 합계 → 마지막 코스 9번홀부터 역순)로 가려요.</p>
-    <div class="acts one-col">
-      <button class="btn primary" id="btnRankFiles">＋ 결과 파일 불러오기</button>
-    </div>
-    <input type="file" id="rankFiles" accept=".json,.txt,application/json,text/plain" multiple hidden>
-    <ul class="rteamlist" id="rankTeams" hidden></ul>
-    <div class="rscroll" id="rankTableBox"></div>
-    <p class="hint rankempty" id="rankEmpty">아직 모은 조가 없어요. 카톡으로 받은 결과 파일을 불러와 보세요.</p>
-    <div class="row2">
-      <button class="btn gold" id="btnRankPng">순위표 이미지 저장</button>
-      <button class="btn ghost" id="btnRankClear">모은 조 지우기</button>
-    </div>
-    <div class="cfm" id="rankCfm" hidden>
-      <span class="msg">모은 조 결과를 모두 지울까요?</span>
-      <button class="sbtn yes" id="btnRankClearYes">지우기</button>
-      <button class="sbtn no" id="btnRankClearNo">취소</button>
-    </div>
-  </section>
-
-  <!-- ⑥ 그룹별 저장 · 몽땅 지우기 -->
+  <!-- ⑤ 그룹별 저장 · 몽땅 지우기 -->
   <section class="card" id="secPreset">
     <div class="chead">
       <h2>그룹별 저장</h2>
@@ -671,6 +718,39 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
       </div>
     </div>
   </section>
+
+  </div><!-- /pagePlan -->
+
+  <div class="page" id="pageRank" role="tabpanel" aria-labelledby="tabRank" hidden>
+
+  <!-- ⑥ 조별 결과 취합 · 전체 등수 -->
+  <section class="card" id="secRank">
+    <div class="chead">
+      <h2>조별 결과 취합</h2>
+      <span class="plan" id="rankMeta">모은 조 0개</span>
+    </div>
+    <p class="hint">스코어표에서 <b>카톡으로 받은 조 결과 파일</b>(.txt·.json)을 여러 개 골라 한꺼번에 불러오면 <b>전체 등수</b>를 내요. 동타는 <b>백카운트</b>(총타수 → 마지막 코스 합계 → 마지막 코스 9번홀부터 역순)로 가려요.</p>
+    <div class="acts one-col">
+      <button class="btn primary" id="btnRankFiles">＋ 결과 파일 불러오기</button>
+    </div>
+    <input type="file" id="rankFiles" accept=".json,.txt,application/json,text/plain" multiple hidden>
+    <ul class="rteamlist" id="rankTeams" hidden></ul>
+    <p class="hint rankhint" id="rankTapHint" hidden>표에서 <b>이름</b>을 누르면 그 사람의 <b>홀별 타수</b>가 펼쳐져요.</p>
+    <div class="rscroll" id="rankTableBox"></div>
+    <div id="rankDetail"></div>
+    <p class="hint rankempty" id="rankEmpty">아직 모은 조가 없어요. 카톡으로 받은 결과 파일을 불러와 보세요.</p>
+    <div class="row2">
+      <button class="btn gold" id="btnRankPng">순위표 이미지 저장</button>
+      <button class="btn ghost" id="btnRankClear">모은 조 지우기</button>
+    </div>
+    <div class="cfm" id="rankCfm" hidden>
+      <span class="msg">모은 조 결과를 모두 지울까요?</span>
+      <button class="sbtn yes" id="btnRankClearYes">지우기</button>
+      <button class="sbtn no" id="btnRankClearNo">취소</button>
+    </div>
+  </section>
+
+  </div><!-- /pageRank -->
 
 </div>
 
@@ -1574,7 +1654,7 @@ function saveSheetPng(){
      ③ 코스 합계도 같으면 마지막 코스 9번홀 → 1번홀, 그 앞 코스 9번홀 → … 한 홀씩
      ④ 모든 코스 합계와 모든 홀 타수까지 같아야 공동 등수
    ======================================================================= */
-var rank={teams:[]};
+var rank={teams:[], openKey:''};
 
 /* 글에서 중괄호 짝이 맞는 JSON 덩어리들을 꺼낸다 (문자열 안의 중괄호는 건너뜀) */
 function jsonChunks(s){
@@ -1630,6 +1710,20 @@ function sanitizeTeam(o){
     var pl=o.players[pi]||{};
     var nm=String(pl.name||'').replace(/\s+/g,' ').trim().slice(0,8)||('동반자'+(pi+1));
     var s={}, src=pl.s||pl.scores||{};
+    /* [[A 1~9],[B 1~9]] 처럼 코스벌 배열로 보낸 파일도 같은 모양으로 펼친다 */
+    if(Object.prototype.toString.call(src)==='[object Array]'){
+      var flat={};
+      for(var ai=0;ai<src.length&&ai<courses.length;ai++){
+        var arow=src[ai];
+        if(!arow||typeof arow!=='object'||typeof arow.length!=='number') continue;
+        for(var ah=0;ah<arow.length&&ah<9;ah++){
+          var av=arow[ah];
+          if(av===null||av===undefined||av==='') continue;
+          flat[courses[ai].key+'-'+(ah+1)]=av;
+        }
+      }
+      src=flat;
+    }
     for(var kk in src){
       var m=/^([A-Da-d])-([1-9])$/.exec(String(kk).replace(/\s+/g,''));
       if(!m) continue;
@@ -1763,7 +1857,8 @@ function rankRows(){
       var p=st[si];
       rows.push({name:p.name, team:teamShort(t),
         total:p.total, diff:p.diff, holes:p.holes, per:p.per,
-        perCourse:p.perCourse, grid:p.grid, bc:p.bc});
+        perCourse:p.perCourse, grid:p.grid, bc:p.bc,
+        courses:t.courses.map(function(c){ return {key:c.key, par:c.par.slice()}; })});
     }
   }
   cols.sort();
@@ -1809,7 +1904,20 @@ function renderRank(){
     list.hidden=!rank.teams.length;
   }
   if(meta) meta.textContent='모은 조 '+rank.teams.length+'개'+(d.rows.length?' · '+d.rows.length+'명':'');
+  renderTabBadge();
   if(empty) empty.hidden=!!d.rows.length;
+  var tapHint=$('rankTapHint');
+  if(tapHint) tapHint.hidden=!d.rows.length;
+  /* 펄쳐 둔 선수 — 그 사람이 아직 표에 있으면 상세 카드를 다시 그린다 */
+  var openRow=null;
+  if(rank.openKey){
+    for(var oi=0;oi<d.rows.length;oi++){
+      if(rankRowKey(d.rows[oi])===rank.openKey){ openRow=d.rows[oi]; break; }
+    }
+    if(!openRow) rank.openKey='';
+  }
+  var det=$('rankDetail');
+  if(det){ det.textContent=''; if(openRow) det.appendChild(rankDetailNode(openRow)); }
   if(!box) return;
   box.textContent='';
   if(!d.rows.length) return;
@@ -1827,9 +1935,19 @@ function renderRank(){
   var tb=document.createElement('tbody');
   for(var r=0;r<d.rows.length;r++){
     var row=d.rows[r];
+    var isOpen=!!(rank.openKey&&rankRowKey(row)===rank.openKey);
     var trow=document.createElement('tr');
+    trow.className='rowhit'+(isOpen?' open':'');
+    trow.setAttribute('data-row',String(r));
+    trow.setAttribute('aria-expanded',isOpen?'true':'false');
     var c0=document.createElement('td'); c0.className='rk'; c0.textContent=row.rank?String(row.rank):'–';
-    var c1=document.createElement('td'); c1.className='nm'; c1.textContent=row.name;
+    var c1=document.createElement('td'); c1.className='nm';
+    var nmSpan=document.createElement('span'); nmSpan.className='nmt'; nmSpan.textContent=row.name;
+    c1.appendChild(nmSpan);
+    var caret=document.createElement('span');
+    caret.className='caret'; caret.setAttribute('aria-hidden','true');
+    caret.textContent=isOpen?'▴':'▾';
+    c1.appendChild(caret);
     var c2=document.createElement('td'); c2.className='tm'; c2.textContent=row.team;
     trow.appendChild(c0); trow.appendChild(c1); trow.appendChild(c2);
     for(var q=0;q<d.cols.length;q++){
@@ -1844,6 +1962,103 @@ function renderRank(){
   }
   table.appendChild(tb);
   box.appendChild(table);
+}
+
+/* 상세 카드의 열쇠 — 같은 이름이 두 조에 있어도 조까지 같아야 같은 사람 */
+function rankRowKey(row){ return String(row.name)+'|'+String(row.team); }
+/* 코스·홀별 타수 카드 — 코스마다 PAR 줄과 이 사람의 타수 줄을 한 쌍으로 놓는다 */
+function rankDetailNode(row){
+  var wrap=document.createElement('div');
+  wrap.className='rdetail';
+  wrap.setAttribute('data-rdetail',rankRowKey(row));
+
+  var head=document.createElement('div'); head.className='rdhead';
+  var nm=document.createElement('b'); nm.textContent=row.name; head.appendChild(nm);
+  var tm=document.createElement('span'); tm.className='rt';
+  tm.textContent=row.team+(row.holes?' · '+row.holes+'홀':'');
+  head.appendChild(tm);
+  var vv=document.createElement('span'); vv.className='rv';
+  var vt=document.createElement('span'); vt.className='vt';
+  vt.textContent=row.holes?row.total+'타':'–';
+  vv.appendChild(vt);
+  if(row.holes){ var vi=document.createElement('i'); vi.textContent=diffText(row.diff); vv.appendChild(vi); }
+  head.appendChild(vv);
+  var x=document.createElement('button');
+  x.className='rx'; x.setAttribute('data-rdclose','1'); x.setAttribute('aria-label','홀별 타수 닫기');
+  x.textContent='✕';
+  head.appendChild(x);
+  wrap.appendChild(head);
+
+  var sc=document.createElement('div'); sc.className='rdtabwrap';
+  var tbl=document.createElement('table'); tbl.className='rdtbl';
+  var thead=document.createElement('thead'), htr=document.createElement('tr');
+  var h0=document.createElement('th'); h0.textContent='홀'; htr.appendChild(h0);
+  for(var h=1;h<=9;h++){ var th=document.createElement('th'); th.textContent=String(h); htr.appendChild(th); }
+  var hs=document.createElement('th'); hs.textContent='합'; htr.appendChild(hs);
+  var hd=document.createElement('th'); hd.textContent='대비'; htr.appendChild(hd);
+  thead.appendChild(htr); tbl.appendChild(thead);
+
+  var tb=document.createElement('tbody');
+  for(var ci=0;ci<row.courses.length;ci++){
+    var c=row.courses[ci]||{key:'?',par:[]};
+    var par=c.par||[], g=row.grid[ci]||[], pc=row.perCourse[ci]||{strokes:0,played:0};
+
+    var ptr=document.createElement('tr'); ptr.className='par';
+    var pth=document.createElement('th'); pth.textContent='PAR'; ptr.appendChild(pth);
+    var psum=0;
+    for(var ph=0;ph<9;ph++){
+      var pv=(typeof par[ph]==='number'&&isFinite(par[ph]))?par[ph]:3;
+      psum+=pv;
+      var ptd=document.createElement('td'); ptd.textContent=String(pv); ptr.appendChild(ptd);
+    }
+    var pst=document.createElement('td'); pst.className='rs'; pst.textContent=String(psum); ptr.appendChild(pst);
+    var pd=document.createElement('td'); pd.textContent='–'; ptr.appendChild(pd);
+    tb.appendChild(ptr);
+
+    var vtr=document.createElement('tr');
+    var vth=document.createElement('th'); vth.textContent=c.key+'코스'; vtr.appendChild(vth);
+    var cdiff=0, shown=0;
+    for(var vh=0;vh<9;vh++){
+      var td=document.createElement('td');
+      var sv=g[vh];
+      if(typeof sv==='number'&&isFinite(sv)&&sv>0){
+        var pvv=(typeof par[vh]==='number'&&isFinite(par[vh]))?par[vh]:3;
+        td.textContent=String(sv);
+        cdiff+=sv-pvv;
+        shown++;
+      }else{
+        td.textContent='·';
+        td.className='rz';
+      }
+      vtr.appendChild(td);
+    }
+    var st=document.createElement('td'); st.className='rs'; st.textContent=shown?String(pc.strokes):'–'; vtr.appendChild(st);
+    var dd=document.createElement('td'); dd.textContent=shown?diffText(cdiff):'–'; vtr.appendChild(dd);
+    tb.appendChild(vtr);
+  }
+  tbl.appendChild(tb);
+  sc.appendChild(tbl);
+  wrap.appendChild(sc);
+
+  var hint=document.createElement('p'); hint.className='rdhint';
+  hint.textContent='이름을 다시 누르면 접혀요';
+  wrap.appendChild(hint);
+  return wrap;
+}
+/* 이름을 누르면 펄치고, 다시 누르면 접는다. 다른 사람을 누르면 그 사람으로 바뀌다. */
+function toggleRankRow(i){
+  var d=rankRows();
+  if(!(i>=0&&i<d.rows.length)) return false;
+  var key=rankRowKey(d.rows[i]);
+  rank.openKey=(rank.openKey===key)?'':key;
+  renderRank();
+  return !!rank.openKey;
+}
+function closeRankDetail(){
+  if(!rank.openKey) return false;
+  rank.openKey='';
+  renderRank();
+  return true;
 }
 
 function addRankTeams(list){
@@ -2617,6 +2832,42 @@ function makeBundle(){
 }
 
 /* =======================================================================
+   위 메뉴 탭 — 「🎲 조편성」 ↔ 「🏆 결과 취합」
+
+   머리띠 바로 아래 두 탭으로 화면을 나눈다.
+     · 조편성 탭 = 명단 · 라운드 정보 · 조 편성 · 편성 결과 · 그룹별 저장
+     · 결과 취합 탭 = 모은 조 결과 · 전체 등수(순위표)만
+   보고 있던 탭은 이 기기 화면에만(sessionStorage) 남겨, 앱을 다시 열면 늘
+   조편성부터 시작한다. 모은 조 수는 결과 취합 탭에 작은 개수 배지로 보여 준다.
+   ======================================================================= */
+var TAB_PLAN='plan', TAB_RANK='rank';
+function readTab(){
+  var t='';
+  try{ t=sessionStorage.getItem('pg_tab')||''; }catch(e){ t=''; }
+  return t===TAB_RANK?TAB_RANK:TAB_PLAN;
+}
+function setTab(name,scrollTop){
+  var isRank=(name===TAB_RANK);
+  var pp=$('pagePlan'), pr=$('pageRank');
+  if(pp) pp.hidden=isRank;
+  if(pr) pr.hidden=!isRank;
+  var tp=$('tabPlan'), tr=$('tabRank');
+  if(tp){ if(tp.classList) tp.classList.toggle('on',!isRank); tp.setAttribute('aria-selected',isRank?'false':'true'); }
+  if(tr){ if(tr.classList) tr.classList.toggle('on',isRank); tr.setAttribute('aria-selected',isRank?'true':'false'); }
+  try{ sessionStorage.setItem('pg_tab',isRank?TAB_RANK:TAB_PLAN); }catch(e){}
+  if(scrollTop){ try{ window.scrollTo(0,0); }catch(e){} }
+  return isRank?TAB_RANK:TAB_PLAN;
+}
+/* 결과 취합 탭의 개수 배지 — 모은 조가 없으면 숨긴다 */
+function renderTabBadge(){
+  var b=$('tabRankCount');
+  if(!b) return;
+  var n=rank.teams.length;
+  b.textContent=String(n);
+  b.hidden=!n;
+}
+
+/* =======================================================================
    이벤트
    ======================================================================= */
 function boot(){
@@ -2636,6 +2887,12 @@ function boot(){
   renderPresets();
   rank.teams=readRankTeams();
   renderRank();
+
+  /* 위 메뉴 탭 — 조편성 ↔ 결과 취합 */
+  var tabPlan=$('tabPlan'), tabRank=$('tabRank');
+  if(tabPlan) tabPlan.addEventListener('click',function(){ setTab(TAB_PLAN,true); });
+  if(tabRank) tabRank.addEventListener('click',function(){ setTab(TAB_RANK,true); });
+  setTab(readTab());
 
   /* 명단 — 한꺼번에 넣기 */
   var bulk=$('bulkInput');
@@ -2832,6 +3089,20 @@ function boot(){
     var t=e.target, b=(t&&t.closest)?t.closest('[data-rtdel]'):null;
     if(!b) return;
     removeRankTeam(parseInt(b.getAttribute('data-rtdel'),10));
+  });
+
+  /* 순위표 — 이름을 누르면 홀별 타수 */
+  var rbox=$('rankTableBox');
+  if(rbox) rbox.addEventListener('click',function(e){
+    var t=e.target, tr=(t&&t.closest)?t.closest('tr[data-row]'):null;
+    if(!tr) return;
+    toggleRankRow(parseInt(tr.getAttribute('data-row'),10));
+  });
+  var rdet=$('rankDetail');
+  if(rdet) rdet.addEventListener('click',function(e){
+    var t=e.target, b=(t&&t.closest)?t.closest('[data-rdclose]'):null;
+    if(!b) return;
+    closeRankDetail();
   });
   var rp=$('btnRankPng');
   if(rp) rp.addEventListener('click',saveRankPng);
