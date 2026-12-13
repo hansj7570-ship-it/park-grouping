@@ -1,0 +1,40 @@
+{
+  "name": "니어4050 조편성",
+  "short_name": "조편성",
+  "description": "명단만 넣으면 리딩·남녀·♡를 맞춰 조를 짜고, 조편성표 이미지와 카톡 파일로 바로 보내는 니어4050 파크골프 조편성.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E9E3D1",
+  "theme_color": "#155C36",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
