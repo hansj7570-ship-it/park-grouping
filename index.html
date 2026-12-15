@@ -524,6 +524,37 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
   transition:opacity .18s ease,transform .18s ease;
 }
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 저장 시트 (아래에서 올라오는 창) ---------- */
+.sheetwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheetbd{position:absolute;inset:0;background:rgba(9,18,13,.5)}
+.sheetbox{
+  position:relative;width:100%;max-width:620px;margin:0 auto;
+  background:var(--sheet);border:1px solid var(--line);border-bottom:0;
+  border-radius:18px 18px 0 0;box-shadow:0 -8px 26px rgba(20,34,26,.24);
+  padding:13px 14px calc(14px + env(safe-area-inset-bottom));
+  max-height:calc(100% - 34px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  animation:sheetUp .16s ease-out;
+}
+@keyframes sheetUp{from{transform:translateY(16px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.sheethead{display:flex;align-items:center;gap:8px}
+.sheett{margin:0;font-family:var(--f-head);font-weight:400;font-size:21px;line-height:1.15;color:var(--green)}
+.sheetx{
+  flex:0 0 auto;width:44px;height:44px;margin:-8px -8px 0 auto;border-radius:50%;
+  color:var(--muted);font-size:15px;line-height:1;
+}
+.sheetx:active{background:var(--paper);color:var(--ink)}
+.sheetsub{margin:3px 0 11px}
+.sheetprev{
+  margin:0 0 10px;padding:7px;border:1px solid var(--line);border-radius:13px;
+  background:var(--sheet-2);text-align:center;
+}
+.sheetprev img{display:block;width:100%;height:auto;border-radius:9px}
+.sheetacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheetacts.one{grid-template-columns:1fr}
+.sheetacts + .sheetacts{margin-top:8px}
+.sheetacts .btn{width:100%;min-height:50px;padding:0 8px;font-size:14.5px}
+@media (prefers-reduced-motion: reduce){.sheetbox{animation:none}}
 @media (prefers-color-scheme: dark){
   .toast{background:rgba(233,229,211,.95);color:#16221C}
 }
@@ -668,20 +699,12 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
     <div class="groups" id="groups"></div>
     <div class="stale" id="staleNote" hidden></div>
 
-    <div class="acts one-col">
-      <button class="btn gold" id="btnReshuffle">🎲 다시 섞기</button>
-    </div>
-
     <div class="share">
-      <button class="btn primary" id="btnShareFile">카톡으로 조편성 파일 공유</button>
       <div class="row2">
-        <button class="btn" id="btnSaveFile">조편성 파일 저장</button>
+        <button class="btn primary" id="btnSaveFile">조편성 파일 저장</button>
         <button class="btn" id="btnSavePng">조편성표 이미지 저장</button>
       </div>
-      <div class="row2 solo">
-        <button class="btn" id="btnCopyText">명단 글 복사</button>
-      </div>
-      <p class="hint envhint" id="envNote" hidden>미니앱에서는 폰 파일 저장·카톡 파일 공유가 제한돼요. 폰에서는 <b>웹앱</b>이나 <b>APK</b>로 열면 바로 저장·공유되고, 지금은 <b>명단 글 복사</b>로 보낼 수 있어요.</p>
+      <p class="hint envhint" id="envNote" hidden>미니앱에서는 폰 파일 저장·카톡 파일 공유가 제한돼요. 폰에서는 <b>웹앱</b>이나 <b>APK</b>로 열면 바로 저장·공유되고, 지금은 <b>「조편성 파일 저장」 안의 명단 글 복사</b>로 보낼 수 있어요.</p>
       <div class="cpypanel" id="copyPanel" hidden>
         <p class="ch">아래 글을 길게 눌러 전체 선택한 뒤 복사해 주세요</p>
         <textarea id="copyArea" readonly></textarea>
@@ -766,6 +789,39 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
 
   </div><!-- /pageRank -->
 
+</div>
+
+<!-- 저장 시트 — 파일·이미지를 어디로 보낼지 여기서 고른다 -->
+<div class="sheetwrap" id="shareSheet" hidden>
+  <div class="sheetbd" id="sheetBd"></div>
+  <div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheethead">
+      <h3 class="sheett" id="sheetTitle">조편성 파일 저장</h3>
+      <button class="sheetx" id="btnSheetClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="hint sheetsub" id="sheetSub"></p>
+
+    <div class="sheetprev" id="sheetPrev" hidden>
+      <img id="sheetPrevImg" alt="저장할 이미지 미리보기">
+    </div>
+
+    <div id="sheetFileBox" hidden>
+      <div class="sheetacts">
+        <button class="btn gold" id="btnSheetSaveTxt">기기에 파일(.txt) 저장</button>
+        <button class="btn primary" id="btnSheetShareTxt">카톡으로 공유</button>
+      </div>
+      <div class="sheetacts one">
+        <button class="btn ghost" id="btnCopyText">명단 글 복사</button>
+      </div>
+    </div>
+
+    <div id="sheetImgBox" hidden>
+      <div class="sheetacts">
+        <button class="btn gold" id="btnSheetSavePng">기기에 저장</button>
+        <button class="btn primary" id="btnSheetSharePng">카톡으로 공유</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1635,25 +1691,136 @@ function saveGroupingFile(){
   toast('파일을 만들지 못했어요');
   return false;
 }
-function saveSheetPng(){
-  if(!state.groups.length){ toast('먼저 조를 편성해 주세요'); return; }
-  try{
-    var p=buildPayload();
-    var cv=buildSheetCanvas(p);
-    var url=cv.toDataURL('image/png');
-    var name=('니어4050_조편성표_'+(p.date||todayISO())).replace(/[\\/:*?"<>|\s]/g,'-')+'.png';
-    if(envMode()==='apk'){
-      /* APK — PNG 를 base64 로 넘겨 폰 Download 폴더에 바로 저장한다 */
-      var b64=String(url||'');
-      b64=b64.slice(b64.indexOf(',')+1);
-      try{ AndroidBridge.saveBase64File(name,b64,'image/png'); return; }catch(e){}
+/* ---------- 저장 시트 — 바깥 단추는 시트를 열고, 기기 저장·카톡 공유는 시트 안에서 고른다 ----------
+   미니앱·웹앱·APK 모두 같은 시트를 쓴다. APK 는 AndroidBridge 로, 웹앱은 navigator.share·
+   a[download] 로, 미니앱은 되는 데까지(공유창) 해 보고 안 되면 정직하게 알린다. */
+var sheet={kind:'', src:'', url:'', name:''};
+function isSheetOpen(){
+  var w=$('shareSheet');
+  return !!(w&&!w.hidden);
+}
+function closeSheet(){
+  var w=$('shareSheet');
+  if(w) w.hidden=true;
+}
+function showSheet(o){
+  var w=$('shareSheet');
+  if(!w) return false;
+  var isImg=(o.kind==='png');
+  sheet.kind=o.kind||'file';
+  sheet.src=o.src||'';
+  sheet.url=o.url||'';
+  sheet.name=o.name||'';
+  var t=$('sheetTitle'); if(t) t.textContent=o.title||'';
+  var s=$('sheetSub'); if(s) s.textContent=o.sub||'';
+  var prev=$('sheetPrev'), pi=$('sheetPrevImg');
+  if(prev) prev.hidden=!isImg;
+  if(pi){
+    if(isImg) pi.src=o.url||'';
+    else { try{ pi.removeAttribute('src'); }catch(e){} }
+  }
+  var fb=$('sheetFileBox'); if(fb) fb.hidden=isImg;
+  var ib=$('sheetImgBox'); if(ib) ib.hidden=!isImg;
+  w.hidden=false;
+  return true;
+}
+function openFileSheet(){
+  if(!state.groups.length){ toast('먼저 조를 편성해 주세요'); return false; }
+  var sub='조편성 파일(.txt)이에요. 스코어표의 「조편성 파일 불러오기」로 그대로 열려요.';
+  if(isMiniEnv()) sub='미니앱에서는 기기 저장·카톡 파일 공유가 막혀요. 폰에서는 웹앱·APK로 열면 바로 되고, 지금은 「명단 글 복사」로 보낼 수 있어요.';
+  return showSheet({kind:'file',title:'조편성 파일 저장',sub:sub});
+}
+function sheetPngName(which){
+  if(which==='rank') return rankPngName();
+  var p=buildPayload();
+  return ('니어4050_조편성표_'+(p.date||todayISO())).replace(/[\\/:*?"<>|\s]/g,'-')+'.png';
+}
+function openPngSheet(which){
+  var url='',name='',title='';
+  if(which==='rank'){
+    var d=rankRows();
+    if(!d.rows.length){ toast('순위표로 만들 조가 없어요 · 결과 파일을 먼저 불러와 주세요'); return false; }
+    try{ url=buildRankCanvas().toDataURL('image/png'); }catch(e){ toast('이미지를 만들지 못했어요'); return false; }
+    title='순위표 이미지 저장';
+  }else{
+    if(!state.groups.length){ toast('먼저 조를 편성해 주세요'); return false; }
+    try{ url=buildSheetCanvas(buildPayload()).toDataURL('image/png'); }catch(e){ toast('이미지를 만들지 못했어요'); return false; }
+    title='조편성표 이미지 저장';
+  }
+  if(!url){ toast('이미지를 만들지 못했어요'); return false; }
+  name=sheetPngName(which);
+  var sub='위 미리보기 그대로 저장돼요. 「기기에 저장」은 폰 다운로드 폴더에, 「카톡으로 공유」는 카톡 대화방에 사진으로 바로 보내요.';
+  if(isMiniEnv()) sub='미니앱에서는 카톡 사진 공유가 막혀요. 「기기에 저장」을 눌러 공유창에서 저장한 뒤 카톡에 올려 주세요.';
+  return showSheet({kind:'png',src:which,url:url,name:name,title:title,sub:sub});
+}
+function dataUrlBase64(url){
+  var s=String(url||''), i=s.indexOf(',');
+  return i<0?'':s.slice(i+1);
+}
+function sheetPngReady(){
+  if(sheet.kind!=='png'||!sheet.url){ toast('먼저 이미지를 만들어 주세요'); return false; }
+  return true;
+}
+function savePngNow(){
+  if(!sheetPngReady()) return false;
+  var url=sheet.url, name=sheet.name||'니어4050_조편성표.png', rank=(sheet.src==='rank');
+  closeSheet();
+  if(envMode()==='apk'){
+    /* APK — PNG 를 base64 로 넘겨 폰 Download 폴더에 바로 저장한다 */
+    try{ AndroidBridge.saveBase64File(name,dataUrlBase64(url),'image/png'); return true; }catch(e){}
+  }
+  var blob=dataUrlToBlob(url);
+  var ok=blob?downloadBlob(blob,name):downloadBlob(null,name,url);
+  if(!ok){ toast('이미지를 만들지 못했어요'); return false; }
+  if(isMiniEnv()) toast('이미지를 폰 공유창에 띄웠어요 · 「저장」을 골라 주세요 (웹앱·APK에서는 바로 저장돼요)');
+  else toast(rank?'순위표 이미지를 저장했어요':'조편성표 이미지를 저장했어요');
+  return true;
+}
+function sharePngNow(){
+  if(!sheetPngReady()) return false;
+  var url=sheet.url, name=sheet.name||'니어4050_조편성표.png';
+  closeSheet();
+  /* APK — 이미지도 파일로 공유 창에 싣는다 (카톡이 사진으로 받는다) */
+  if(envMode()==='apk'){
+    var b64=dataUrlBase64(url);
+    if(typeof AndroidBridge.shareBase64File==='function'){
+      try{ AndroidBridge.shareBase64File(name,b64,'image/png'); return true; }catch(e){}
     }
-    var blob=dataUrlToBlob(url);
-    var ok=blob?downloadBlob(blob,name):downloadBlob(null,name,url);
-    if(!ok){ toast('이미지를 만들지 못했어요'); return; }
-    if(isMiniEnv()) toast('이미지를 폰 공유창에 띄웠어요 · 「저장」을 골라 주세요 (웹앱·APK에서는 바로 저장돼요)');
-    else toast('조편성표 이미지를 저장했어요');
-  }catch(e){ toast('이미지를 만들지 못했어요'); }
+    try{ AndroidBridge.saveBase64File(name,b64,'image/png'); }catch(e){}
+    toast('카톡 공유를 열지 못했어요 · 다운로드 폴더에 저장했으니 카톡에 올려 주세요');
+    return false;
+  }
+  var blob=dataUrlToBlob(url);
+  var nav=(typeof navigator!=='undefined')?navigator:null;
+  if(blob&&nav&&typeof nav.share==='function'&&typeof File==='function'){
+    try{
+      var f=new File([blob],name,{type:'image/png'});
+      var pack={files:[f]};
+      var can=(typeof nav.canShare!=='function')?true:!!nav.canShare(pack);
+      if(can){
+        var pr=nav.share(pack);
+        if(pr&&typeof pr.then==='function'){
+          pr.then(function(){},function(err){
+            var nm=(err&&err.name)||'';
+            if(nm==='AbortError') return;
+            if(downloadBlob(blob,name)) toast('이미지를 내려받았어요 · 카톡에 사진으로 올려 주세요');
+          });
+        }
+        return true;
+      }
+    }catch(e){}
+  }
+  var ok=blob?downloadBlob(blob,name):downloadBlob(null,name,url);
+  if(ok){
+    if(isMiniEnv()) toast('이미지를 폰 공유창에 띄웠어요 · 「저장」을 골라 카톡에 올려 주세요');
+    else toast('이미지를 내려받았어요 · 카톡에 사진으로 올려 주세요');
+    return false;
+  }
+  toast('이미지를 보내지 못했어요');
+  return false;
+}
+function saveSheetPng(){
+  return openPngSheet('sheet');
 }
 
 /* =======================================================================
@@ -2286,26 +2453,6 @@ function buildRankCanvas(){
 function rankPngName(){
   return ('니어4050_전체순위_'+(todayISO())).replace(/[\\/:*?"<>|\s]/g,'-')+'.png';
 }
-function saveRankPng(){
-  var d=rankRows();
-  if(!d.rows.length){ toast('순위표로 만들 조가 없어요 · 결과 파일을 먼저 불러와 주세요'); return false; }
-  try{
-    var cv=buildRankCanvas();
-    var url=cv.toDataURL('image/png');
-    var name=rankPngName();
-    if(envMode()==='apk'){
-      var b64=String(url||'');
-      b64=b64.slice(b64.indexOf(',')+1);
-      try{ AndroidBridge.saveBase64File(name,b64,'image/png'); return true; }catch(e){}
-    }
-    var blob=dataUrlToBlob(url);
-    var ok=blob?downloadBlob(blob,name):downloadBlob(null,name,url);
-    if(!ok){ toast('이미지를 만들지 못했어요'); return false; }
-    if(isMiniEnv()) toast('순위표를 폰 공유창에 띄웠어요 · 「저장」을 골라 주세요 (웹앱·APK에서는 바로 저장돼요)');
-    else toast('순위표 이미지를 저장했어요');
-    return true;
-  }catch(e){ toast('이미지를 만들지 못했어요'); return false; }
-}
 
 /* ---------- 취합 결과 백업 — 모은 조를 파일 하나로 남기고 되살리기 ---------- */
 function rankBackupName(){
@@ -2894,15 +3041,6 @@ function groupNow(mode){
   var sec=$('secResult');
   if(sec&&sec.scrollIntoView){ try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
 }
-function reshuffle(){
-  if(!state.groups.length){ groupNow('random'); return; }
-  if(state.roster.length<2){ toast('이름을 2명 이상 넣어 주세요'); return; }
-  state.groups=makeGroups(state.roster,state.size,'random');
-  state.sel=null;
-  saveGroups();
-  renderResult();
-  toast('다시 섞었어요');
-}
 function pickSlot(g,i){
   if(!state.sel){ state.sel={g:g,i:i}; renderResult(); return; }
   if(state.sel.g===g&&state.sel.i===i){ state.sel=null; renderResult(); return; }
@@ -3164,8 +3302,6 @@ function boot(){
   /* 편성 */
   var bR=$('btnRandom'); if(bR) bR.addEventListener('click',function(){ groupNow('random'); });
   var bO=$('btnOrder'); if(bO) bO.addEventListener('click',function(){ groupNow('order'); });
-  var bRe=$('btnReshuffle'); if(bRe) bRe.addEventListener('click',reshuffle);
-
   /* 결과 — 자리 바꾸기 */
   var gbox=$('groups');
   if(gbox) gbox.addEventListener('click',function(e){
@@ -3177,11 +3313,16 @@ function boot(){
     pickSlot(g,i);
   });
 
-  /* 내보내기 */
-  var bS=$('btnShareFile'); if(bS) bS.addEventListener('click',shareGroupingFile);
-  var bF=$('btnSaveFile'); if(bF) bF.addEventListener('click',saveGroupingFile);
-  var bC=$('btnCopyText'); if(bC) bC.addEventListener('click',copyGroupingText);
-  var bP=$('btnSavePng'); if(bP) bP.addEventListener('click',saveSheetPng);
+  /* 내보내기 — 바깥 단추는 시트를 열고, 실제 저장·공유는 시트 안에서 고른다 */
+  var bF=$('btnSaveFile'); if(bF) bF.addEventListener('click',openFileSheet);
+  var bP=$('btnSavePng'); if(bP) bP.addEventListener('click',function(){ openPngSheet('sheet'); });
+  var bC=$('btnCopyText'); if(bC) bC.addEventListener('click',function(){ closeSheet(); copyGroupingText(); });
+  var bSC=$('btnSheetClose'); if(bSC) bSC.addEventListener('click',closeSheet);
+  var bSB=$('sheetBd'); if(bSB) bSB.addEventListener('click',closeSheet);
+  var bST=$('btnSheetSaveTxt'); if(bST) bST.addEventListener('click',function(){ closeSheet(); saveGroupingFile(); });
+  var bSS=$('btnSheetShareTxt'); if(bSS) bSS.addEventListener('click',function(){ closeSheet(); shareGroupingFile(); });
+  var bSP=$('btnSheetSavePng'); if(bSP) bSP.addEventListener('click',savePngNow);
+  var bSPs=$('btnSheetSharePng'); if(bSPs) bSPs.addEventListener('click',sharePngNow);
   var bCA=$('btnCopyAgain');
   if(bCA) bCA.addEventListener('click',function(){ copyFallback(groupingText()); });
   var bCC=$('btnCopyClose');
@@ -3247,7 +3388,7 @@ function boot(){
     closeRankDetail();
   });
   var rp=$('btnRankPng');
-  if(rp) rp.addEventListener('click',saveRankPng);
+  if(rp) rp.addEventListener('click',function(){ openPngSheet('rank'); });
   var rb=$('btnRankBackup');
   if(rb) rb.addEventListener('click',saveRankBackup);
   var rbcc=$('btnRankCopyClose');
