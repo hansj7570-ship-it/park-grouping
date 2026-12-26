@@ -420,7 +420,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
   overflow:hidden;
 }
 .ghead{
-  display:flex;align-items:center;gap:8px;padding:8px 11px;
+  display:flex;align-items:center;gap:8px;padding:5px 8px 5px 11px;
   background:var(--paper);border-bottom:1px solid var(--gold-line);
 }
 .gno{
@@ -431,6 +431,16 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
 }
 .gname{font-family:var(--f-head);font-size:17px;color:var(--green);line-height:1.1}
 .gcnt{margin-left:auto;font-family:var(--f-num);font-size:13px;letter-spacing:.03em;color:var(--muted)}
+/* 조 순서 바꾸기 — 머리줄 오른쪽 ▲(위)·▼(아래). 양 끝은 비활성 */
+.gmvbox{display:flex;gap:4px;flex:0 0 auto;margin-left:2px}
+.gmv{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;min-height:44px;padding:0;border-radius:11px;
+  border:1px solid var(--line);background:var(--sheet-2);color:var(--green);
+  font-family:var(--f-body);font-size:12px;font-weight:700;line-height:1;
+}
+.gmv:active{transform:translateY(1px)}
+.gmv:disabled{opacity:.3;color:var(--muted);background:transparent}
 .plist2{list-style:none;margin:0;padding:3px 0}
 .plist2 li + li{border-top:1px solid var(--line)}
 .pl{display:flex;align-items:center;gap:7px;width:100%;min-height:45px;padding:0 11px;text-align:left}
@@ -695,7 +705,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
       <h2>조편성 결과</h2>
       <span class="count end" id="resMeta">–</span>
     </div>
-    <p class="hint" id="swapHint"><b>이름 두 명</b>을 차례로 누르면 서로 자리를 맞바꿔요</p>
+    <p class="hint" id="swapHint"><b>이름 두 명</b>을 차례로 누르면 서로 자리를 맞바꿔요 · 조 머리줄의 <b>▲▼</b>로 조 순서를 바꿔요</p>
     <div class="groups" id="groups"></div>
     <div class="stale" id="staleNote" hidden></div>
 
@@ -1338,6 +1348,29 @@ function swapPlayers(groups,a,b){
   var t=ga.players[a.i];
   ga.players[a.i]=gb.players[b.i];
   gb.players[b.i]=t;
+  return true;
+}
+/* 조 순서 — 배열 차례를 바꾸고 조 번호(no)·이름(1조·2조…)을 새 순서대로 다시 매긴다 */
+function renumberGroups(groups){
+  var gs=groups||state.groups||[];
+  for(var i=0;i<gs.length;i++){
+    gs[i].no=i+1;
+    gs[i].name=(i+1)+'조';
+  }
+  return gs;
+}
+function moveGroup(gi,dir){
+  var gs=state.groups||[];
+  dir=(dir<0)?-1:1;
+  var j=gi+dir;
+  if(gi<0||gi>=gs.length||j<0||j>=gs.length) return false;
+  var t=gs[gi]; gs[gi]=gs[j]; gs[j]=t;
+  renumberGroups(gs);
+  state.sel=null;            /* 자리 맞바꾸기 위해 고른 사람이 있으면 깔끔하게 푼다 */
+  saveGroups();
+  renderResult();
+  var lo=Math.min(gi,j)+1;
+  toast(lo+'조 ↔ '+(lo+1)+'조 순서를 바꿨어요');
   return true;
 }
 function groupsPlayerCount(groups){
@@ -2730,7 +2763,21 @@ function renderResult(){
       nm.className='gname'; nm.textContent=g.name;
       var cnt=document.createElement('span');
       cnt.className='gcnt'; cnt.textContent=(g.players||[]).length+'명';
-      head.appendChild(no); head.appendChild(nm); head.appendChild(cnt);
+      /* ▲/▼ — 인접한 조와 순서를 맞바꾼다. 1조는 ▲, 마지막 조는 ▼ 가 비활성 */
+      var mvbox=document.createElement('span');
+      mvbox.className='gmvbox';
+      var ub=document.createElement('button');
+      ub.className='gmv'; ub.type='button';
+      ub.setAttribute('data-mv','up'); ub.setAttribute('data-gi',String(gi));
+      ub.setAttribute('aria-label',g.name+' 위로 이동');
+      ub.textContent='▲'; ub.disabled=(gi===0);
+      var db=document.createElement('button');
+      db.className='gmv'; db.type='button';
+      db.setAttribute('data-mv','down'); db.setAttribute('data-gi',String(gi));
+      db.setAttribute('aria-label',g.name+' 아래로 이동');
+      db.textContent='▼'; db.disabled=(gi===state.groups.length-1);
+      mvbox.appendChild(ub); mvbox.appendChild(db);
+      head.appendChild(no); head.appendChild(nm); head.appendChild(cnt); head.appendChild(mvbox);
       card.appendChild(head);
 
       var ul=document.createElement('ul');
@@ -3305,7 +3352,17 @@ function boot(){
   /* 결과 — 자리 바꾸기 */
   var gbox=$('groups');
   if(gbox) gbox.addEventListener('click',function(e){
-    var t=e.target, b=(t&&t.closest)?t.closest('[data-g]'):null;
+    var t=e.target;
+    /* 조 순서 ▲/▼ — 사람 고르기보다 먼저 가로챈다 */
+    var mv=(t&&t.closest)?t.closest('[data-mv]'):null;
+    if(mv){
+      if(mv.disabled) return;
+      var mvi=parseInt(mv.getAttribute('data-gi'),10);
+      if(isNaN(mvi)) return;
+      moveGroup(mvi, mv.getAttribute('data-mv')==='up'?-1:1);
+      return;
+    }
+    var b=(t&&t.closest)?t.closest('[data-g]'):null;
     if(!b) return;
     var g=parseInt(b.getAttribute('data-g'),10);
     var i=parseInt(b.getAttribute('data-i'),10);
