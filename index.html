@@ -413,6 +413,13 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
 .acts .btn{width:100%;min-height:52px;font-size:15.5px}
 
 /* ---------- 결과 ---------- */
+/* 조편성 파일 불러오기 (v1.5) — 조를 아직 안 짰어도 늘 보이는 첫 줄 */
+.loadcard{
+  background:var(--sheet);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--sh);padding:10px 12px;margin-bottom:12px;
+}
+.loadcard .btn{width:100%;min-height:46px}
+.loadcard .cfm{margin-top:8px}
 .groups{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:470px){.groups{grid-template-columns:1fr 1fr}}
 .gcard{
@@ -598,6 +605,17 @@ textarea:focus,input:focus{outline:2px solid var(--gold-line);outline-offset:1px
 <div class="app">
 
   <div class="page" id="pagePlan" role="tabpanel" aria-labelledby="tabPlan">
+
+  <!-- ⓪ 조편성 파일 불러오기 (v1.5) — 다른 사람이 짠 조편성 파일(.txt·.json)로 바로 시작. 조가 없어도 늘 보인다 -->
+  <div class="loadcard" id="loadCard">
+    <button class="btn ghost" id="btnLoadFile" type="button">📥 조편성 파일 불러오기</button>
+    <input type="file" id="loadFileInput" accept=".txt,.json,text/plain,application/json" hidden>
+    <div class="cfm" id="loadCfm" hidden>
+      <span class="msg" id="loadMsg">이미 편성한 조가 있어요. 불러온 파일로 바꿀까요?</span>
+      <button class="sbtn yes" id="btnLoadYes" type="button">불러오기</button>
+      <button class="sbtn no" id="btnLoadNo" type="button">취소</button>
+    </div>
+  </div>
 
   <!-- ① 참가자 명단 -->
   <section class="card" id="secRoster">
@@ -2877,6 +2895,163 @@ function sanitizeGroups(list){
 }
 
 /* =======================================================================
+   조편성 파일 불러오기 (v1.5) — 다른 사람이 짠 조편성 파일로 바로 시작
+   파일은 「조편성 파일 저장」이 내보내는 near4050-grouping JSON (.txt·.json).
+   날짜·구장·코스·조·명단을 되살리고, 저장 그룹(pg_presets)은 건드리지 않는다.
+   ======================================================================= */
+var pendingGroupFile=null;     /* 덮어쓰기 확인을 기다리는 불러온 파일 */
+function grpCourseKeys(courses){
+  var out=[], list=courses;
+  if(typeof list==='string') list=list.split(/[^A-Za-z]+/);
+  if(!list||typeof list.length!=='number') return out;
+  for(var i=0;i<list.length&&out.length<4;i++){
+    var v=list[i];
+    if(v&&typeof v==='object') v=(v.key!==undefined&&v.key!==null)?v.key:v.name;
+    var k=String(v===undefined||v===null?'':v).toUpperCase().replace(/[^A-Z]/g,'').slice(0,1);
+    if(k&&COURSE_ALL.indexOf(k)>=0&&out.indexOf(k)<0) out.push(k);
+  }
+  out.sort(function(a,b){ return COURSE_ALL.indexOf(a)-COURSE_ALL.indexOf(b); });
+  return out;
+}
+/* 읽은 파일을 앱 형식으로 다듬는다 — near4050-grouping 이 아니면 null */
+function sanitizeGroupingFile(o){
+  if(!o||typeof o!=='object'||Object.prototype.toString.call(o)==='[object Array]') return null;
+  if(String(o.type||'')!=='near4050-grouping') return null;
+  var gs=o.groups;
+  if(!gs||typeof gs.length!=='number') return null;
+  var raw=[], i, j;
+  for(i=0;i<gs.length;i++){
+    var g=gs[i];
+    if(!g||typeof g!=='object') continue;
+    var src=(g.players&&typeof g.players.length==='number')?g.players:[];
+    var det=(g.details&&typeof g.details.length==='number')?g.details:[];
+    var ps=[];
+    for(j=0;j<src.length&&ps.length<12;j++){
+      var p=src[j], d=det[j]||{}, obj=null;
+      if(typeof p==='string'){
+        obj={n:p,lead:!!d.lead,g:d.g||'',b:0,heart:!!d.heart};
+      }else if(p&&typeof p==='object'){
+        obj={n:(p.n!==undefined?p.n:p.name),
+             lead:!!(p.lead!==undefined?p.lead:d.lead),
+             g:(p.g!==undefined?p.g:d.g)||'',b:0,
+             heart:!!(p.heart!==undefined?p.heart:d.heart)};
+      }
+      var np=normPlayer(obj);
+      if(np&&np.n) ps.push(np);
+    }
+    if(!ps.length) continue;
+    var no=parseInt(g.no,10);
+    if(!(no>0)||no>99) no=0;
+    raw.push({no:no,players:ps});
+  }
+  if(!raw.length) return null;
+  /* 조 번호가 모두 있고 겹치지 않으면 그 번호 차례로, 없거나 어긋나면 파일 순서대로 */
+  var allNo=true, seenNo={};
+  for(i=0;i<raw.length;i++){
+    if(!raw[i].no||seenNo[raw[i].no]){ allNo=false; break; }
+    seenNo[raw[i].no]=true;
+  }
+  if(allNo) raw.sort(function(a,b){ return a.no-b.no; });
+  var groups=[];
+  for(i=0;i<raw.length;i++) groups.push({no:i+1,name:(i+1)+'조',players:raw[i].players});
+  var date='', hasDate=false;
+  var dm=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(o.date===undefined||o.date===null?'':o.date).trim());
+  if(dm){
+    var iso=dm[1]+'-'+pad2(parseInt(dm[2],10))+'-'+pad2(parseInt(dm[3],10));
+    if(isoParts(iso)){ date=iso; hasDate=true; }
+  }
+  var hasVenue=(o.venue!==undefined&&o.venue!==null);
+  var venue=hasVenue?String(o.venue).replace(/\s+/g,' ').trim().slice(0,20):'';
+  var hasCourses=(o.courses!==undefined&&o.courses!==null);
+  var courses=hasCourses?grpCourseKeys(o.courses):[];
+  return {date:date,hasDate:hasDate,venue:venue,hasVenue:hasVenue,
+    courses:courses,hasCourses:hasCourses,groups:groups};
+}
+/* 파일 글자 → 조편성. near4050-grouping JSON 덩어리만 찾는다(경기 결과·백업·깨진 글은 null) */
+function parseGroupingFileText(txt){
+  var s=String(txt===undefined||txt===null?'':txt).replace(/^\uFEFF/,'');
+  if(!s.trim()) return null;
+  var parts=jsonChunks(s);
+  for(var i=0;i<parts.length;i++){
+    var o=jsonTolerant(parts[i]);
+    if(o&&typeof o==='object'&&String(o.type||'')==='near4050-grouping'){
+      var got=sanitizeGroupingFile(o);
+      if(got) return got;
+    }
+  }
+  return null;
+}
+function hideLoadCfm(){
+  var c=$('loadCfm'); if(c) c.hidden=true;
+  pendingGroupFile=null;
+}
+function showLoadCfm(got){
+  pendingGroupFile=got;
+  var cnt=0;
+  for(var i=0;i<got.groups.length;i++) cnt+=got.groups[i].players.length;
+  var msg=$('loadMsg'), c=$('loadCfm');
+  if(msg) msg.textContent='이미 편성한 조가 있어요. 불러온 파일('+got.groups.length+'개 조 · '+cnt+'명)로 바꿀까요?';
+  if(c) c.hidden=false;
+  if(c&&c.scrollIntoView){ try{ c.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+}
+/* 불러온 내용을 화면과 저장소에 반영 — 날짜·구장·코스·조·명단을 모두 되살린다 */
+function applyGroupingFile(got){
+  if(!got||!got.groups||!got.groups.length) return false;
+  if(got.hasDate) state.date=got.date;
+  if(got.hasVenue) state.venue=got.venue;
+  if(got.hasCourses) state.courses=got.courses.slice();
+  state.groups=renumberGroups(got.groups);
+  var flat=[];
+  for(var i=0;i<state.groups.length;i++){
+    var ps=state.groups[i].players||[];
+    for(var j=0;j<ps.length;j++) flat.push(ps[j]);
+  }
+  state.roster=normalizeRoster(flat);
+  state.sel=null;
+  hideLoadCfm();
+  closeBundlePanel(); hideCopyPanel();
+  saveDate(); saveVenue(); saveCourses(); saveGroups(); saveRoster();
+  var v=$('venue'); if(v) v.value=state.venue||'';
+  var d=$('date'); if(d) d.value=state.date||todayISO();
+  renderAll();
+  toast('조편성 파일을 불러왔어요 · '+state.groups.length+'개 조 '+groupsPlayerCount(state.groups)+'명');
+  var sec=$('secResult');
+  if(sec&&sec.scrollIntoView){ try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+  return true;
+}
+/* 고른 파일 하나를 읽는다 — 잘못된 파일이면 지금 화면을 그대로 두고 안내만 띄운다 */
+function loadGroupingFile(file){
+  if(!file) return false;
+  function handle(text){
+    var got=parseGroupingFileText(text);
+    if(!got){
+      hideLoadCfm();
+      toast('조편성 파일이 아니에요 · 「니어4050 조편성」에서 내보낸 .txt·.json 파일을 골라 주세요');
+      return false;
+    }
+    if(state.groups.length){ showLoadCfm(got); return true; }
+    return applyGroupingFile(got);
+  }
+  try{
+    var fr=new FileReader();
+    fr.onload=function(){ handle(String(fr.result||'')); };
+    fr.onerror=function(){ toast('파일을 읽지 못했어요'); };
+    fr.readAsText(file);
+  }catch(e){ toast('파일을 읽지 못했어요'); return false; }
+  return true;
+}
+function confirmLoadGroupingFile(){
+  var got=pendingGroupFile;
+  if(!got){ hideLoadCfm(); return false; }
+  return applyGroupingFile(got);
+}
+function cancelLoadGroupingFile(){
+  hideLoadCfm();
+  toast('불러오기를 취소했어요 · 지금 조를 그대로 둬요');
+  return false;
+}
+
+/* =======================================================================
    그룹별 프리셋 — 명단·조건을 통째로 저장 (pg_presets)
    몽땅 지우기로도 지워지지 않는다
    ======================================================================= */
@@ -3034,7 +3209,7 @@ function wipeAll(){
   state.date=todayISO();
   state.sel=null;
   state.presetPending='';
-  closeBundlePanel(); hideCopyPanel();
+  closeBundlePanel(); hideCopyPanel(); hideLoadCfm();
   saveRoster(); saveGroups(); saveVenue(); saveCourses(); saveDate();
   var v=$('venue'); if(v) v.value='';
   var d=$('date'); if(d) d.value=state.date;
@@ -3384,6 +3559,18 @@ function boot(){
   if(bCA) bCA.addEventListener('click',function(){ copyFallback(groupingText()); });
   var bCC=$('btnCopyClose');
   if(bCC) bCC.addEventListener('click',hideCopyPanel);
+
+  /* 조편성 파일 불러오기 (v1.5) — 받은 .txt·.json으로 날짜·구장·코스·조·명단을 되살린다 */
+  var bLf=$('btnLoadFile'), lIn=$('loadFileInput');
+  if(bLf&&lIn) bLf.addEventListener('click',function(){ try{ lIn.click(); }catch(e){} });
+  if(lIn) lIn.addEventListener('change',function(){
+    var f=(lIn.files&&lIn.files.length)?lIn.files[0]:null;
+    loadGroupingFile(f);
+    try{ lIn.value=''; }catch(e){}
+  });
+  var bLY=$('btnLoadYes'), bLN=$('btnLoadNo');
+  if(bLY) bLY.addEventListener('click',confirmLoadGroupingFile);
+  if(bLN) bLN.addEventListener('click',cancelLoadGroupingFile);
 
   /* 그룹별 저장 */
   var pName=$('presetName'), pSave=$('btnPresetSave');
